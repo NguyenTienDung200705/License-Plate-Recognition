@@ -1,0 +1,25 @@
+paths:
+  input_path: "D:/LAB/Plate\test/6926935229224.mp4"
+  yolo_weights: "D:/LAB/Plate/model/best.pt"
+  crnn_weights: "D:/LAB/Plate/model/model_crnn.pth"
+  save_dir: "results/"
+
+
+detection:
+  conf_threshold: 0.4
+  iou_threshold: 0.45
+  device: "cuda"    # "cpu" nếu không có GPU
+
+ocr:
+  img_height: 32
+  img_width: 100
+  max_len: 12
+  beam_size: 10
+  only_digits: false
+  charset: "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+preprocess:
+  denoise: true
+  adjust_lighting: true
+  deskew: true
+  blur_threshold: 100

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HỆ THỐNG NHẬN DIỆN BIỂN SỐ XE</title>
+  <style>
+    :root {
+      --bg: #0f1724;
+      --card: #0b1620;
+      --accent: #00d2ff;
+      --muted: #bfcbd6;
+      --btn: #06b6d4;
+      --success: #12b981;
+      --danger: #ff6b6b;
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: linear-gradient(180deg, #071a24 0%, #0b1220 100%);
+      color: var(--muted);
+    }
+    .container {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 16px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+    }
+    header h1 {
+      font-size: 20px;
+      color: #fff;
+      margin: 0;
+    }
+    .main {
+      display: flex;
+      gap: 20px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+    .panel {
+      flex: 1;
+      min-width: 340px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 10px;                                  
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+    }
+    .media-wrap {
+      flex: 1;
+      background: #000;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;        /* chặn ảnh tràn ra ngoài */
+      min-height: 300px;       /* có thể đổi 250–400 tùy ý */
+      position: relative;
+      width: 100%;
+      height: 320px;           /* thêm dòng này nếu muốn khung cố định */
+    }
+    #emptyNotice {
+      position: absolute;
+      text-align: center;
+      color: var(--muted);
+      font-size: 1rem;
+      opacity: 0.8;
+    }
+    #mediaWrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    #previewImage, #videoPreview {
+      display: none;  
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;     /* tự co giãn vừa khung, giữ tỉ lệ ảnh */
+      background-color: #000;  /* thêm nền đen khi ảnh không đủ khung */
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .controls button, .controls label {
+      background: var(--btn);
+      border: none;
+      color: #032;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .controls button.secondary {
+      background: #fff;
+      color: #032;
+    }
+    .controls button:hover, .controls label:hover {
+      opacity: 0.85;
+    }
+    .controls input[type=file] {
+      display: none;
+    }
+    .side {
+      width: 490px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 520px;
+    }
+    .result-card {
+      background: rgba(0,0,0,0.35);
+      padding: 14px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .plate-text {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 2px;
+      margin-top: 8px;
+    }
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    textarea {
+      width: 100%;
+      background: rgba(0,0,0,0.3);
+      border: none;
+      border-radius: 6px;
+      color: var(--muted);
+      padding: 8px;
+      resize: vertical;
+      font-family: monospace;
+    }
+    .footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-success {
+      background: var(--success);
+      color: #012;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    @media (max-width: 980px) {
+      .main { flex-direction: column; }
+      .side { width: 100%; }
+    }
+    /* --- Thêm mới --- */
+
+    /* Căn giữa toàn bộ phần video */
+    #mediaWrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Làm chữ upload mờ dần khi video hiển thị */
+    #dropZone.uploading {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Đảm bảo video luôn nằm giữa */
+    #videoPreview, #previewImage {
+      display: none;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      margin: 0 auto;
+    }
+        /* Giới hạn chiều cao của phần panel để không vượt quá màn hình */
+    .panel {
+      height: 80vh; /* chiếm tối đa 80% chiều cao màn hình */
+      overflow: hidden; /* ẩn phần dư nếu có */
+    }
+
+    /* Đảm bảo media-wrap co giãn theo panel */
+    .media-wrap {
+      height: 100%;
+      max-height: 100%;
+    }
+
+    /* Ảnh/video tự co vừa khung mà không méo */
+    #previewImage,
+    #videoPreview {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>HỆ THỐNG NHẬN DIỆN BIỂN SỐ XE</h1>
+      <!-- <div style="font-size:13px">Local demo • POST /predict</div> -->
+    </header>
+
+    <div class="main">
+      <div class="panel">
+        <div class="media-wrap" id="mediaWrap">
+          <video id="videoPreview" autoplay playsinline></video>
+          <img id="previewImage" alt="Preview" />
+          <canvas id="captureCanvas" style="display:none"></canvas>
+          <div id="emptyNotice" style="text-align:center;color:var(--muted)">
+            <!-- <div style="font-size:18px;color:#fff;margin-bottom:6px">Upload file / Use Camera</div>
+            <div class="meta">Kéo thả ảnh hoặc click “Upload” để chọn file.</div> -->
+          </div>
+        </div>
+
+        <div class="controls">
+          <label id="dropZone" style="flex:1;text-align:center">📁 Tải ảnh hoặc video
+            <input type="file" id="fileInput" accept="image/*,video/*" />
+          </label>
+          <button id="btnCamera">📷 Mở Camera</button>
+          <button id="btnStop" class="secondary">⏹ Dừng</button>
+          <button id="btnSnapshot" class="secondary">📸 Chụp ảnh</button>
+        </div>
+
+        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+          <!-- <div class="small">Server: <strong id="serverAddr">http://127.0.0.1:5000/predict</strong></div>
+          <div style="font-size:12px">Format: Base64 → JSON</div> -->
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="result-card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:700">Kết quả OCR</div>
+            <div class="meta" id="statusMeta">Chưa detect</div>
+          </div>
+
+          <img id="annotatedImg" src="" alt="Annotated" style="max-height:260px;display:none;margin-top:8px;border-radius:6px" />
+
+          <div class="plate-text" id="plateText">--</div>
+          <div class="meta" id="plateConf">Confidence: -</div>
+
+          <div style="margin-top:10px;display:flex;gap:8px">
+            <button id="btnCopy" class="secondary" style="flex:1">📋 Copy</button>
+            <button id="btnSave" class="secondary" style="flex:1">💾 Lưu</button>
+          </div>
+
+          <!-- <textarea id="rawJson" rows="4" readonly placeholder="Raw response JSON"></textarea> -->
+        </div>
+
+        <div class="footer-actions">
+          <div class="small">Status: <span id="appStatus">Ready</span></div>
+          <div>
+            <button id="btnClear" class="btn-danger">🧹 Clear</button>
+            <button id="btnExit" class="btn-success">🚪 Thoát</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</body>
+</html>
+<script src="{{ url_for('static', filename='index.js') }}"></script>
